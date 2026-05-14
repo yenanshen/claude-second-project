@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三角洲行动战术Wiki — 个人游戏攻略导航站</title>
+<style>
+/* ===== Reset & Base ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  color:#e2e8f0;
+  background:#060b14;
+  line-height:1.7;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(14,165,233,.06) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 50% at 80% 80%,rgba(56,189,248,.04) 0%,transparent 60%),
+             linear-gradient(180deg,#080d18 0%,#060b14 40%,#0a0f1c 100%);
+  pointer-events:none;z-index:-1;
+}
+
+/* ===== Navigation ===== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:.75rem 2rem;
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(8,13,24,.78);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid rgba(56,189,248,.08);
+  transition:all .35s;
+}
+.nav.scrolled{border-bottom-color:rgba(56,189,248,.15);box-shadow:0 4px 32px rgba(0,0,0,.4)}
+.nav-logo{
+  display:flex;align-items:center;gap:.6rem;
+  font-weight:800;font-size:1.15rem;color:#f1f5f9;
+  letter-spacing:.02em;text-decoration:none;
+}
+.nav-logo .icon{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,#0ea5e9,#6366f1);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+}
+.nav-links{
+  display:flex;gap:.4rem;list-style:none;
+  background:rgba(255,255,255,.03);
+  border-radius:10px;padding:3px;
+}
+.nav-links button{
+  background:transparent;border:none;color:#94a3b8;
+  padding:.5rem 1.1rem;border-radius:8px;font-size:.85rem;
+  cursor:pointer;transition:all .25s;
+  font-family:inherit;letter-spacing:.02em;
+  white-space:nowrap;
+}
+.nav-links button:hover{color:#e2e8f0;background:rgba(255,255,255,.04)}
+.nav-links button.active{
+  color:#38bdf8;background:rgba(56,189,248,.1);
+  box-shadow:0 0 0 1px rgba(56,189,248,.15);
+}
+.nav-cta{
+  padding:.55rem 1.3rem;
+  background:linear-gradient(135deg,#0ea5e9,#6366f1);
+  color:#fff;border:none;border-radius:8px;
+  font-weight:600;font-size:.85rem;cursor:pointer;
+  transition:all .25s;font-family:inherit;
+  white-space:nowrap;
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(14,165,233,.35)}
+
+/* Mobile nav */
+.nav-mobile-toggle{display:none;background:transparent;border:none;color:#e2e8f0;font-size:1.4rem;cursor:pointer;padding:.3rem}
+
+/* ===== Hero ===== */
+.hero{
+  padding:8rem 2rem 5rem;
+  max-width:1100px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.35rem 1rem;
+  border:1px solid rgba(56,189,248,.25);
+  border-radius:999px;font-size:.78rem;color:#38bdf8;
+  margin-bottom:2rem;
+  background:rgba(56,189,248,.06);
+  animation:fadeUp .6s ease-out;
+}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:#38bdf8;animation:pulse 2s infinite}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;
+  line-height:1.15;margin-bottom:1.2rem;color:#f1f5f9;
+  animation:fadeUp .6s ease-out .1s both;
+}
+.hero h1 .accent{
+  background:linear-gradient(135deg,#38bdf8,#818cf8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero .subtitle{
+  font-size:1.1rem;color:#64748b;max-width:560px;
+  margin-bottom:2rem;
+  animation:fadeUp .6s ease-out .2s both;
+}
+.hero-banner{
+  width:100%;max-width:900px;height:220px;
+  background:linear-gradient(135deg,rgba(14,165,233,.08) 0%,rgba(99,102,241,.06) 50%,rgba(14,165,233,.04) 100%);
+  border:1px solid rgba(56,189,248,.1);
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  animation:fadeUp .6s ease-out .3s both;
+}
+.hero-banner::before{
+  content:'';
+  position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2338bdf8' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-banner .banner-text{
+  font-size:1.4rem;font-weight:700;color:rgba(56,189,248,.25);
+  letter-spacing:.1em;text-transform:uppercase;
+  z-index:1;
+}
+
+/* ===== Section Headers ===== */
+.section-header{text-align:center;margin-bottom:3rem}
+.section-header .tag{
+  font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;
+  color:#38bdf8;margin-bottom:.5rem;display:block;
+}
+.section-header h2{font-size:2rem;font-weight:700;color:#f1f5f9;margin-bottom:.5rem}
+.section-header p{color:#64748b;max-width:480px;margin:0 auto;font-size:.9rem}
+
+/* ===== Content Section ===== */
+.content-section{padding:3rem 2rem 5rem;max-width:1200px;margin:0 auto}
+
+/* ===== Card Grid ===== */
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:1.25rem;
+}
+
+/* ===== Card ===== */
+.card{
+  background:rgba(15,23,42,.55);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  border:1px solid rgba(71,85,105,.18);
+  border-radius:14px;padding:1.6rem;
+  transition:all .35s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+  cursor:default;
+  opacity:0;transform:translateY(28px);
+}
+.card.visible{opacity:1;transform:translateY(0)}
+.card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(56,189,248,.28);
+  box-shadow:0 16px 48px rgba(0,0,0,.35),0 0 0 1px rgba(56,189,248,.08) inset;
+}
+.card:hover .card-glow{opacity:1}
+.card-glow{
+  position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  opacity:0;transition:opacity .35s;
+  box-shadow:0 0 60px rgba(56,189,248,.06);
+}
+.card-category{
+  display:inline-block;
+  font-size:.68rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.08em;padding:.25rem .65rem;
+  border-radius:5px;margin-bottom:.9rem;
+  width:fit-content;
+}
+.cat-beginner{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.cat-advanced{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.cat-map{background:rgba(56,189,248,.1);color:#38bdf8;border:1px solid rgba(56,189,248,.2)}
+.cat-community{background:rgba(168,85,247,.1);color:#a78bfa;border:1px solid rgba(168,85,247,.2)}
+
+.card h3{
+  font-size:1.1rem;font-weight:700;color:#f1f5f9;
+  margin-bottom:.6rem;line-height:1.4;
+}
+.card .desc{
+  font-size:.88rem;color:#94a3b8;line-height:1.6;
+  margin-bottom:1.2rem;flex:1;
+}
+.card .source{
+  font-size:.72rem;color:#475569;
+  margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:.35rem;
+}
+.card .source::before{
+  content:'';display:inline-block;
+  width:4px;height:4px;border-radius:50%;
+  background:#38bdf8;opacity:.5;
+}
+.card-actions{display:flex;gap:.6rem}
+.btn{
+  padding:.55rem 1.1rem;border-radius:8px;
+  font-size:.82rem;font-weight:600;cursor:pointer;
+  transition:all .25s;text-decoration:none;
+  display:inline-flex;align-items:center;gap:.35rem;
+  font-family:inherit;border:none;
+  white-space:nowrap;
+}
+.btn-primary{
+  background:rgba(56,189,248,.12);color:#38bdf8;
+  border:1px solid rgba(56,189,248,.18);
+}
+.btn-primary:hover{
+  background:rgba(56,189,248,.2);
+  border-color:rgba(56,189,248,.35);
+  box-shadow:0 0 20px rgba(56,189,248,.15);
+}
+.btn-copy{
+  background:rgba(255,255,255,.03);color:#94a3b8;
+  border:1px solid rgba(255,255,255,.06);
+}
+.btn-copy:hover{
+  background:rgba(255,255,255,.07);
+  color:#e2e8f0;
+  border-color:rgba(255,255,255,.12);
+}
+.btn-copy.copied{color:#4ade80;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.1)}
+
+/* ===== Toast ===== */
+.toast-container{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);
+  z-index:9999;display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  pointer-events:none;
+}
+.toast{
+  padding:.65rem 1.4rem;
+  background:rgba(15,23,42,.92);
+  backdrop-filter:blur(14px);
+  border:1px solid rgba(56,189,248,.25);
+  border-radius:10px;
+  color:#e2e8f0;font-size:.85rem;font-weight:500;
+  animation:toastIn .35s ease-out,toastOut .35s ease-in 1.65s forwards;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  display:flex;align-items:center;gap:.5rem;
+}
+.toast .check{color:#4ade80;font-size:1rem}
+
+/* ===== Footer ===== */
+.footer{
+  text-align:center;padding:2.5rem 2rem;
+  border-top:1px solid rgba(71,85,105,.12);
+  color:#475569;font-size:.82rem;
+}
+.footer .powered{
+  display:inline-flex;align-items:center;gap:.35rem;
+  margin-bottom:.4rem;
+}
+.footer .powered .ai-badge{
+  background:linear-gradient(135deg,#0ea5e9,#6366f1);
+  color:#fff;font-size:.65rem;font-weight:700;
+  padding:.15rem .5rem;border-radius:4px;
+  letter-spacing:.04em;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes pulse{
+  0%,100%{opacity:1}50%{opacity:.4}
+}
+@keyframes toastIn{
+  from{opacity:0;transform:translateY(12px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes toastOut{
+  from{opacity:1;transform:translateY(0);}
+  to{opacity:0;transform:translateY(-8px);}
+}
+
+/* ===== Responsive ===== */
+@media(max-width:768px){
+  .nav{padding:.6rem 1rem}
+  .nav-links{display:none}
+  .nav-links.mobile-open{
+    display:flex;flex-direction:column;
+    position:absolute;top:100%;left:1rem;right:1rem;
+    background:rgba(8,13,24,.96);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(71,85,105,.2);
+    border-radius:12px;padding:.5rem;
+    margin-top:.5rem;
+  }
+  .nav-mobile-toggle{display:block}
+  .nav-cta{display:none}
+  .hero{padding:6rem 1.2rem 3rem}
+  .hero h1{font-size:2rem}
+  .hero-banner{height:140px}
+  .card-grid{grid-template-columns:1fr}
+  .content-section{padding:2rem 1rem 3rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Navigation ===== -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">
+    <span class="icon">🎯</span>
+    三角洲行动战术Wiki
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><button class="active" data-filter="all">全部攻略</button></li>
+    <li><button data-filter="beginner">新手入门</button></li>
+    <li><button data-filter="advanced">进阶战术</button></li>
+    <li><button data-filter="map">地图工具</button></li>
+    <li><button data-filter="community">社区大神</button></li>
+  </ul>
+  <button class="nav-mobile-toggle" id="mobileToggle" aria-label="Menu">☰</button>
+  <button class="nav-cta" onclick="document.getElementById('cards').scrollIntoView({behavior:'smooth'})">浏览攻略</button>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span> 持续更新 · S9 赛季攻略已收录
+  </div>
+  <h1>三角洲行动<span class="accent">战术Wiki</span></h1>
+  <p class="subtitle">
+    从萌新到大佬，一站式攻略导航。精选全网优质战术内容，按分类快速定位你最需要的战斗指南。
+  </p>
+  <div class="hero-banner">
+    <span class="banner-text">DELTA FORCE · TACTICAL WIKI</span>
+  </div>
+</header>
+
+<!-- ===== Cards Section ===== -->
+<section class="content-section" id="cards">
+  <div class="section-header">
+    <span class="tag">Resources</span>
+    <h2>攻略资源库</h2>
+    <p>点击分类筛选，快速定位你需要的战术内容</p>
+  </div>
+  <div class="card-grid" id="cardGrid">
+    <!-- 新手入门 -->
+    <article class="card" data-category="beginner">
+      <span class="card-category cat-beginner">新手入门</span>
+      <h3>三角洲行动新手30天上手指南</h3>
+      <p class="desc">按天拆解核心操作与资源获取路线，搭配每日任务清单，新人30天快速渡过新手期、跟上大部队节奏。</p>
+      <span class="source">来源：gamemad.com</span>
+      <div class="card-actions">
+        <a href="https://gamemad.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://gamemad.com">📋 复制链接</button>
+      </div>
+    </article>
+
+    <article class="card" data-category="beginner">
+      <span class="card-category cat-beginner">新手入门</span>
+      <h3>武器配装与后坐力控制基础教学</h3>
+      <p class="desc">逐枪解析配件组合对弹道的影响，搭配靶场练习方案，快速掌握压枪手感、减少实战对枪失误率。</p>
+      <span class="source">来源：bilibili.com</span>
+      <div class="card-actions">
+        <a href="https://bilibili.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://bilibili.com">📋 复制链接</button>
+      </div>
+    </article>
+
+    <article class="card" data-category="beginner">
+      <span class="card-category cat-beginner">新手入门</span>
+      <h3>兵种定位与团队职责速查表</h3>
+      <p class="desc">一图读懂四大兵种定位、技能组合与团队站位，选对兵种不再坑队友，快速融入野队或固定队战术体系。</p>
+      <span class="source">来源：zhihu.com</span>
+      <div class="card-actions">
+        <a href="https://zhihu.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://zhihu.com">📋 复制链接</button>
+      </div>
+    </article>
+
+    <!-- 进阶战术 -->
+    <article class="card" data-category="advanced">
+      <span class="card-category cat-advanced">进阶战术</span>
+      <h3>三角洲行动 S9 进阶教学</h3>
+      <p class="desc">拆解S9赛季META武器梯度与版本强势打法，配套排位冲分路线图，助你精准卡点上分、赛季结算拿满奖励。</p>
+      <span class="source">来源：gamemad.com</span>
+      <div class="card-actions">
+        <a href="https://gamemad.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://gamemad.com">📋 复制链接</button>
+      </div>
+    </article>
+
+    <article class="card" data-category="advanced">
+      <span class="card-category cat-advanced">进阶战术</span>
+      <h3>三角洲行动：暗影突袭战术指南</h3>
+      <p class="desc">详解暗影突袭模式的潜入路线与交火窗口，配合烟雾弹与闪光弹连招，实现小队零伤亡高速通关。</p>
+      <span class="source">来源：taptap.cn</span>
+      <div class="card-actions">
+        <a href="https://taptap.cn" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://taptap.cn">📋 复制链接</button>
+      </div>
+    </article>
+
+    <article class="card" data-category="advanced">
+      <span class="card-category cat-advanced">进阶战术</span>
+      <h3>高端局意识流：信息差与预判点位大全</h3>
+      <p class="desc">汇总全地图高频预瞄点位与信息获取技巧，结合小地图读图训练法，提升战场感知力、降低被偷袭率。</p>
+      <span class="source">来源：douyin.com</span>
+      <div class="card-actions">
+        <a href="https://douyin.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://douyin.com">📋 复制链接</button>
+      </div>
+    </article>
+
+    <!-- 地图工具 -->
+    <article class="card" data-category="map">
+      <span class="card-category cat-map">地图工具</span>
+      <h3>三角洲跑刀模拟器入口与地图工具攻略</h3>
+      <p class="desc">整合跑刀模拟器在线入口与全图资源热力图，配合最优打野路线规划，提升单局资源采集效率与存活率。</p>
+      <span class="source">来源：18183.com</span>
+      <div class="card-actions">
+        <a href="https://18183.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://18183.com">📋 复制链接</button>
+      </div>
+    </article>
+
+    <article class="card" data-category="map">
+      <span class="card-category cat-map">地图工具</span>
+      <h3>全地图资源点位与撤离点标注工具</h3>
+      <p class="desc">交互式地图标注全部高价值资源箱与撤离点坐标，支持筛选搜索，落地前规划路线、撤离不迷路。</p>
+      <span class="source">来源：github.io</span>
+      <div class="card-actions">
+        <a href="https://github.io" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://github.io">📋 复制链接</button>
+      </div>
+    </article>
+
+    <article class="card" data-category="map">
+      <span class="card-category cat-map">地图工具</span>
+      <h3>载具刷新点与最佳驾驶路线攻略</h3>
+      <p class="desc">标注全地图载具固定刷新位置与安全驾驶路径，结合毒圈时间轴，大幅提高转移效率、降低跑毒死亡率。</p>
+      <span class="source">来源：xiaohongshu.com</span>
+      <div class="card-actions">
+        <a href="https://xiaohongshu.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://xiaohongshu.com">📋 复制链接</button>
+      </div>
+    </article>
+
+    <!-- 社区大神 -->
+    <article class="card" data-category="community">
+      <span class="card-category cat-community">社区大神</span>
+      <h3>国服Top10选手实战录像复盘合集</h3>
+      <p class="desc">逐帧拆解职业选手走位决策与道具使用时机，配合慢放标注与文字解说，直接复用高手思维到排位实战。</p>
+      <span class="source">来源：huya.com</span>
+      <div class="card-actions">
+        <a href="https://huya.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://huya.com">📋 复制链接</button>
+      </div>
+    </article>
+
+    <article class="card" data-category="community">
+      <span class="card-category cat-community">社区大神</span>
+      <h3>NGA三角洲行动专区精华帖索引</h3>
+      <p class="desc">手工整理NGA专区高赞战术帖与数据测评帖，按版本归类、持续更新，一站式浏览社区智慧精华沉淀。</p>
+      <span class="source">来源：nga.cn</span>
+      <div class="card-actions">
+        <a href="https://nga.cn" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://nga.cn">📋 复制链接</button>
+      </div>
+    </article>
+
+    <article class="card" data-category="community">
+      <span class="card-category cat-community">社区大神</span>
+      <h3>三角洲行动贴吧战术交流精选</h3>
+      <p class="desc">筛选贴吧高热度实战讨论帖与版本解读帖，过滤灌水纯干货，快速了解社区当前版本共识与争议焦点。</p>
+      <span class="source">来源：tieba.baidu.com</span>
+      <div class="card-actions">
+        <a href="https://tieba.baidu.com" target="_blank" rel="noopener" class="btn btn-primary">🔗 直达链接</a>
+        <button class="btn btn-copy" data-url="https://tieba.baidu.com">📋 复制链接</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div class="powered">
+    Powered by <span class="ai-badge">AI</span> + 个人开发者
+  </div>
+  <p>联系方式：yxin@example.com | 本站为个人攻略导航站，内容链接来自网络</p>
+</footer>
+
+<!-- ===== Toast Container ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ===== Nav scroll effect =====
+const nav = document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>50)});
+
+// ===== Mobile nav toggle =====
+const mobileToggle = document.getElementById('mobileToggle');
+const navLinks = document.getElementById('navLinks');
+mobileToggle.addEventListener('click',()=>{navLinks.classList.toggle('mobile-open')});
+navLinks.querySelectorAll('button').forEach(b=>{b.addEventListener('click',()=>{navLinks.classList.remove('mobile-open')})});
+
+// ===== Category filtering =====
+const filterBtns = document.querySelectorAll('.nav-links button[data-filter]');
+const cards = document.querySelectorAll('.card');
+
+filterBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    filterBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    cards.forEach(card=>{
+      if(filter==='all'||card.dataset.category===filter){
+        card.style.display='flex';
+        setTimeout(()=>{card.classList.add('visible')},50);
+      }else{
+        card.classList.remove('visible');
+        card.style.display='none';
+      }
+    });
+  });
+});
+
+// ===== Copy link =====
+const toastContainer = document.getElementById('toastContainer');
+document.querySelectorAll('.btn-copy').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+    const url = btn.dataset.url;
+    try{
+      await navigator.clipboard.writeText(url);
+    }catch(e){
+      const ta=document.createElement('textarea');ta.value=url;
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    }
+    btn.classList.add('copied');
+    const orig=btn.innerHTML;btn.innerHTML='✅ 已复制';
+    setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML=orig},1800);
+    // Toast
+    const toast=document.createElement('div');toast.className='toast';
+    toast.innerHTML='<span class="check">✓</span> 链接已复制';
+    toastContainer.appendChild(toast);
+    setTimeout(()=>{toast.remove()},2200);
+  });
+});
+
+// ===== Scroll animations =====
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.1});
+
+cards.forEach(c=>observer.observe(c));
+// Show initially visible cards
+setTimeout(()=>{
+  cards.forEach(c=>{const r=c.getBoundingClientRect();if(r.top<window.innerHeight)c.classList.add('visible')});
+},100);
+</script>
+</body>
+</html>
